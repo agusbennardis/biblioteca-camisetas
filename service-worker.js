@@ -1,4 +1,4 @@
-const CACHE_NAME = "biblioteca-camisetas-v2";
+const CACHE_NAME = "biblioteca-camisetas-v1";
 const APP_FILES = [
   "./", "./index.html", "./pagina1.html", "./pagina2.html", "./pagina3.html",
   "./style.css", "./add.js", "./coleccion.js", "./pwa.js", "./manifest.json",
