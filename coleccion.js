@@ -1,49 +1,95 @@
-const container = document.getElementById("shirtContainer");
-const buscador = document.getElementById("buscador");
-const contador = document.getElementById("contador");
-const modal = document.getElementById("modal");
-const modalImg = document.getElementById("modal-img");
-const clubInput = document.getElementById("modal-club");
-const yearInput = document.getElementById("modal-year");
-const dorsalInput = document.getElementById("modal-dorsal");
-let shirts = JSON.parse(localStorage.getItem("shirts") || "[]");
-let editingIndex = null;
+const container = document.getElementById('shirtContainer');
+const buscador = document.getElementById('buscador');
+const contador = document.getElementById('contador');
+const detailModal = document.getElementById('detailModal');
+const editModal = document.getElementById('editModal');
+let shirts = JSON.parse(localStorage.getItem('shirts') || '[]');
+let selectedIndex = null;
+const $ = id => document.getElementById(id);
 
+function safe(value) { return value && String(value).trim() ? String(value).trim() : 'Sin especificar'; }
 function render() {
   const q = buscador.value.trim().toLowerCase();
-  const filtered = shirts.map((shirt, index) => ({ shirt, index }))
-    .filter(({shirt}) => `${shirt.club} ${shirt.year} ${shirt.Dorsal || ""}`.toLowerCase().includes(q));
-  container.innerHTML = "";
+  const filtered = shirts.map((shirt, index) => ({shirt, index})).filter(({shirt}) =>
+    [shirt.club, shirt.year, shirt.brand, shirt.type, shirt.Dorsal, shirt.player, shirt.description]
+      .join(' ').toLowerCase().includes(q));
+  container.innerHTML = '';
   contador.textContent = `Mostrando ${filtered.length} de ${shirts.length} camisetas`;
   if (!filtered.length) { container.innerHTML = '<p class="vacio">No hay camisetas para mostrar.</p>'; return; }
   filtered.forEach(({shirt, index}) => {
-    const card = document.createElement("article"); card.className = "shirt-card";
-    const img = document.createElement("img"); img.className = "shirt-img"; img.src = shirt.image; img.alt = `Camiseta ${shirt.club}`;
-    const info = document.createElement("div"); info.className = "shirt-info";
-    const title = document.createElement("h2"); title.textContent = shirt.club;
-    const year = document.createElement("p"); year.textContent = shirt.year;
-    info.append(title, year);
-    if (shirt.Dorsal) { const dorsal = document.createElement("p"); dorsal.textContent = `Dorsal: ${shirt.Dorsal}`; info.append(dorsal); }
-    const actions = document.createElement("div"); actions.className = "acciones";
-    const edit = document.createElement("button"); edit.className = "boton-secundario"; edit.textContent = "Editar"; edit.addEventListener("click", () => openEditor(index));
-    const remove = document.createElement("button"); remove.className = "boton-eliminar"; remove.textContent = "Eliminar"; remove.addEventListener("click", () => removeShirt(index));
-    actions.append(edit, remove); info.append(actions); card.append(img, info); container.append(card);
+    const card = document.createElement('article'); card.className = 'shirt-card';
+    card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', `Ver ficha de ${shirt.club}`);
+    const img = document.createElement('img'); img.className = 'shirt-img'; img.src = shirt.image; img.alt = `Camiseta ${shirt.club}`;
+    const info = document.createElement('div'); info.className = 'shirt-info';
+    const title = document.createElement('h2'); title.textContent = shirt.club || 'Camiseta';
+    const year = document.createElement('p'); year.textContent = shirt.year || '';
+    const hint = document.createElement('p'); hint.className = 'ver-ficha'; hint.textContent = 'Tocá para ver la ficha →';
+    info.append(title, year, hint); card.append(img, info);
+    card.addEventListener('click', () => openDetail(index));
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(index); } });
+    container.append(card);
   });
 }
-function openEditor(index) {
-  editingIndex = index; const shirt = shirts[index];
-  modalImg.src = shirt.image; clubInput.value = shirt.club; yearInput.value = shirt.year; dorsalInput.value = shirt.Dorsal || "";
-  modal.showModal();
+function addDetailRow(label, value) {
+  const row = document.createElement('div'); row.className = 'detalle-fila';
+  const strong = document.createElement('strong'); strong.textContent = label;
+  const span = document.createElement('span'); span.textContent = safe(value);
+  row.append(strong, span); $('detail-fields').append(row);
 }
-function removeShirt(index) {
-  if (!confirm("¿Querés eliminar esta camiseta?")) return;
-  shirts.splice(index, 1); localStorage.setItem("shirts", JSON.stringify(shirts)); render();
+function openDetail(index) {
+  selectedIndex = index; const s = shirts[index];
+  $('detail-title').textContent = s.club || 'Ficha de camiseta';
+  $('detail-front').src = s.image || ''; $('detail-back').src = s.imageBack || '';
+  $('backFigure').hidden = !s.imageBack;
+  $('detail-fields').innerHTML = '';
+  addDetailRow('Temporada', s.year); addDetailRow('Marca', s.brand); addDetailRow('Tipo', s.type);
+  addDetailRow('Dorsal', s.Dorsal); addDetailRow('Jugador', s.player);
+  if (s.description) addDetailRow('Descripción', s.description);
+  detailModal.showModal();
 }
-document.querySelector(".cerrar").addEventListener("click", () => modal.close());
-document.getElementById("editForm").addEventListener("submit", (e) => {
-  e.preventDefault(); if (editingIndex === null) return;
-  shirts[editingIndex] = {...shirts[editingIndex], club: clubInput.value.trim(), year: yearInput.value.trim(), Dorsal: dorsalInput.value.trim()};
-  localStorage.setItem("shirts", JSON.stringify(shirts)); modal.close(); render();
+function openEditor() {
+  if (selectedIndex === null) return;
+  const s = shirts[selectedIndex];
+  $('edit-club').value = s.club || ''; $('edit-year').value = s.year || '';
+  $('edit-brand').value = s.brand || ''; $('edit-type').value = s.type || '';
+  $('edit-dorsal').value = s.Dorsal || ''; $('edit-player').value = s.player || '';
+  $('edit-description').value = s.description || '';
+  $('edit-front').value = ''; $('edit-back').value = ''; $('edit-message').textContent = '';
+  detailModal.close(); editModal.showModal();
+}
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve(null);
+    if (!file.type.startsWith('image/')) return reject(new Error('El archivo debe ser una imagen.'));
+    const reader = new FileReader(); reader.onerror = () => reject(new Error('No se pudo leer la foto.'));
+    reader.onload = () => {
+      const img = new Image(); img.onerror = () => reject(new Error('No se pudo abrir la foto.'));
+      img.onload = () => {
+        const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas'); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = reader.result;
+    }; reader.readAsDataURL(file);
+  });
+}
+$('detail-edit').addEventListener('click', openEditor);
+$('detail-delete').addEventListener('click', () => {
+  if (selectedIndex === null || !confirm('¿Querés eliminar esta camiseta?')) return;
+  shirts.splice(selectedIndex, 1); localStorage.setItem('shirts', JSON.stringify(shirts)); selectedIndex = null; detailModal.close(); render();
 });
-buscador.addEventListener("input", render);
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).close()));
+$('editForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (selectedIndex === null) return;
+  const button = $('editForm').querySelector('button[type="submit"]'); button.disabled = true; $('edit-message').textContent = 'Guardando…';
+  try {
+    const s = shirts[selectedIndex];
+    const [front, back] = await Promise.all([compressImage($('edit-front').files[0]), compressImage($('edit-back').files[0])]);
+    shirts[selectedIndex] = {...s, club: $('edit-club').value.trim(), year: $('edit-year').value.trim(), brand: $('edit-brand').value.trim(), type: $('edit-type').value, Dorsal: $('edit-dorsal').value.trim(), player: $('edit-player').value.trim(), description: $('edit-description').value.trim(), image: front || s.image, imageBack: back || s.imageBack || ''};
+    localStorage.setItem('shirts', JSON.stringify(shirts)); editModal.close(); selectedIndex = null; render();
+  } catch (error) { $('edit-message').textContent = error.name === 'QuotaExceededError' ? 'No hay espacio suficiente. Probá con fotos más pequeñas.' : error.message; }
+  finally { button.disabled = false; }
+});
+buscador.addEventListener('input', render);
 render();

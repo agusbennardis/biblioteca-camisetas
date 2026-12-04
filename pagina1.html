@@ -1,48 +1,41 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
   <title>Biblioteca de camisetas</title>
 </head>
 <body>
   <main class="pagina">
-    <h1>Biblioteca de camisetas</h1>
-    <input type="search" id="buscador" placeholder="Buscar club o año…" aria-label="Buscar camisetas">
-    <p id="contador" class="contador"></p>
-    <div id="shirtContainer" class="shirt-grid"></div>
+    <h1>Biblioteca de camisetas</h1><input type="search" id="buscador" placeholder="Buscar club, año, marca o jugador…" aria-label="Buscar en mi colección">
+    <p id="contador" class="contador"></p><div id="shirtContainer" class="shirt-grid"></div>
   </main>
-  <nav class="barra-principal" aria-label="Navegación principal">
-  <a href="pagina1.html" aria-label="Inicio"><img src="casa.jpg" alt="Inicio"></a>
-  <a href="pagina2.html" aria-label="Agregar camiseta"><img src="mas.jpg" alt="Agregar"></a>
-  <a href="pagina3.html" aria-label="Mi colección"><img src="camiseta.jpg" alt="Mi colección"></a>
-</nav>
-  <script>
-    const container = document.getElementById('shirtContainer');
-    const buscador = document.getElementById('buscador');
-    const contador = document.getElementById('contador');
-    const shirts = JSON.parse(localStorage.getItem('shirts') || '[]');
-    function mostrarCamisetas(lista) {
-      container.innerHTML = '';
-      contador.textContent = `Mostrando ${lista.length} camisetas`;
-      if (!lista.length) { container.innerHTML = '<p class="vacio">Todavía no hay camisetas. ¡Agregá la primera!</p>'; return; }
-      lista.forEach(shirt => {
-        const card = document.createElement('article'); card.className = 'shirt-card';
-        const img = document.createElement('img'); img.className = 'shirt-img'; img.src = shirt.image; img.alt = `Camiseta ${shirt.club}`;
-        const info = document.createElement('div'); info.className = 'shirt-info';
-        const club = document.createElement('h2'); club.textContent = shirt.club;
-        const year = document.createElement('p'); year.textContent = shirt.year;
-        info.append(club, year); if (shirt.Dorsal) { const dorsal=document.createElement('p'); dorsal.textContent='Dorsal: '+shirt.Dorsal; info.append(dorsal); }
-        card.append(img, info); container.append(card);
-      });
-    }
-    function filtrar() { const q=buscador.value.trim().toLowerCase(); mostrarCamisetas(shirts.filter(s => `${s.club} ${s.year} ${s.Dorsal || ''}`.toLowerCase().includes(q))); }
-    buscador.addEventListener('input', filtrar); mostrarCamisetas(shirts);
-  </script>
-  <script src="pwa.js"></script>
-</body>
-</html>
+  <nav class="barra-principal" aria-label="Navegación principal"><a href="pagina1.html" aria-label="Inicio"><img src="casa.jpg" alt="Inicio"></a><a href="pagina2.html" aria-label="Agregar camiseta"><img src="mas.jpg" alt="Agregar"></a><a href="pagina3.html" aria-label="Mi colección"><img src="camiseta.jpg" alt="Mi colección"></a></nav>
+
+  <dialog id="detailModal" class="modal modal-ficha">
+    <div class="modal-contenido">
+      <button type="button" class="cerrar" data-close="detailModal" aria-label="Cerrar">×</button>
+      <h2 id="detail-title">Ficha de camiseta</h2>
+      <div class="fotos-ficha"><figure><img id="detail-front" alt="Frente de la camiseta"><figcaption>Frente</figcaption></figure><figure id="backFigure"><img id="detail-back" alt="Espalda de la camiseta"><figcaption>Espalda</figcaption></figure></div>
+      <div id="detail-fields" class="detalle-campos"></div>
+      <div class="acciones"><button id="detail-edit" class="boton-secundario" type="button">Editar ficha</button><button id="detail-delete" class="boton-eliminar" type="button">Eliminar</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="editModal" class="modal">
+    <form id="editForm" class="modal-contenido">
+      <button type="button" class="cerrar" data-close="editModal" aria-label="Cerrar">×</button><h2>Editar camiseta</h2>
+      <label for="edit-club">Club o selección *</label><input id="edit-club" required maxlength="60">
+      <label for="edit-year">Temporada *</label><input id="edit-year" required maxlength="30">
+      <label for="edit-brand">Marca deportiva</label><input id="edit-brand" maxlength="40">
+      <label for="edit-type">Tipo de camiseta</label><select id="edit-type"><option value="">Sin especificar</option><option>Titular</option><option>Suplente</option><option>Alternativa</option><option>Edición especial</option><option>Entrenamiento</option><option>Otra</option></select>
+      <label for="edit-dorsal">Dorsal</label><input id="edit-dorsal" maxlength="30">
+      <label for="edit-player">Jugador</label><input id="edit-player" maxlength="50">
+      <label for="edit-front">Cambiar foto del frente (opcional)</label><input id="edit-front" type="file" accept="image/*">
+      <label for="edit-back">Cambiar foto de la espalda (opcional)</label><input id="edit-back" type="file" accept="image/*">
+      <label for="edit-description">Descripción o anécdota</label><textarea id="edit-description" rows="3" maxlength="500"></textarea>
+      <button class="boton" type="submit">Guardar cambios</button><p id="edit-message" class="mensaje" role="status"></p>
+    </form>
+  </dialog>
+  <script src="coleccion.js"></script><script src="pwa.js"></script>
+</body></html>
