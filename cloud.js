@@ -2,6 +2,10 @@
   const client = window.supabaseClient;
   const BUCKET = 'shirt-photos';
 
+  function esDataURL(value) {
+    return typeof value === 'string' && value.startsWith('data:image/');
+  }
+
   function dataURLtoBlob(dataURL) {
     const [header, data] = dataURL.split(',');
     const mime = header.match(/:(.*?);/)[1];
@@ -16,7 +20,7 @@
   }
 
   async function subirFoto(userId, id, tipo, dataURL) {
-    if (!dataURL) return null;
+    if (!esDataURL(dataURL)) return null;
 
     const blob = dataURLtoBlob(dataURL);
     const path = `${userId}/${id}-${tipo}.jpg`;
@@ -37,7 +41,7 @@
 
     const { data, error } = await client.storage
       .from(BUCKET)
-      .createSignedUrl(path, 3600);
+      .createSignedUrl(path, 86400);
 
     if (error) throw error;
     return data.signedUrl;
@@ -46,13 +50,18 @@
   async function guardarEnNube(shirt, userId) {
     const id = shirt._cloudId || crypto.randomUUID();
 
-    const imagePath = await subirFoto(
-      userId, id, 'front', shirt.image
-    );
+    const imagePath =
+      await subirFoto(userId, id, 'front', shirt.image)
+      || shirt._imagePath;
 
-    const backPath = await subirFoto(
-      userId, id, 'back', shirt.imageBack
-    );
+    if (!imagePath) {
+      throw new Error('Falta la foto del frente.');
+    }
+
+    const backPath =
+      await subirFoto(userId, id, 'back', shirt.imageBack)
+      || shirt._imageBackPath
+      || null;
 
     const { error } = await client.from('shirts').upsert({
       id,
@@ -83,6 +92,8 @@
 
     return Promise.all(data.map(async shirt => ({
       _cloudId: shirt.id,
+      _imagePath: shirt.image_path,
+      _imageBackPath: shirt.image_back_path,
       club: shirt.club,
       year: shirt.year,
       brand: shirt.brand,
@@ -93,6 +104,35 @@
       image: await obtenerFoto(shirt.image_path),
       imageBack: await obtenerFoto(shirt.image_back_path)
     })));
+  }
+
+  async function eliminarDeNube(id, userId) {
+    const { data, error } = await client
+      .from('shirts')
+      .select('image_path, image_back_path')
+      .eq('id', id)
+      .eq('user_id', userId)
+      .single();
+
+    if (error) throw error;
+
+    const { error: deleteError } = await client
+      .from('shirts')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', userId);
+
+    if (deleteError) throw deleteError;
+
+    const paths = [data.image_path, data.image_back_path].filter(Boolean);
+
+    if (paths.length) {
+      const { error: storageError } = await client.storage
+        .from(BUCKET)
+        .remove(paths);
+
+      if (storageError) console.error(storageError);
+    }
   }
 
   async function importarLocal(userId) {
@@ -109,20 +149,22 @@
       }
 
       await guardarEnNube(shirt, userId);
-      localStorage.setItem('shirts', JSON.stringify(local));
     }
 
-    localStorage.setItem(marker, 'yes');
+    localStorage.setItem('shirts-imported-' + userId, 'yes');
   }
 
   async function iniciar() {
-    const { data } = await client.auth.getSession();
-    const user = data.session?.user;
+    const { data, error } = await client.auth.getSession();
 
+    if (error) throw error;
+
+    const user = data.session?.user;
     if (!user) return;
 
     try {
       await importarLocal(user.id);
+
       const shirts = await listarDesdeNube(user.id);
       localStorage.setItem('shirts', JSON.stringify(shirts));
 
@@ -136,6 +178,7 @@
   window.cloudShirts = {
     guardarEnNube,
     listarDesdeNube,
+    eliminarDeNube,
     iniciar
   };
 
