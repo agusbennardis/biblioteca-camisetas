@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Agregar camiseta</title>
+</head>
+<body>
+  <main class="pagina pagina-form">
+    <h1>Agregar camiseta</h1>
+    <form id="shirtForm" class="formulario">
+      <label for="clubInput">Club o selección</label>
+      <input type="text" id="clubInput" placeholder="Nombre del club" required maxlength="60">
+      <label for="yearInput">Temporada</label>
+      <input type="text" id="yearInput" placeholder="Ej. 2024/25" required maxlength="30">
+      <label for="DorsalInput">Dorsal (opcional)</label>
+      <input type="text" id="DorsalInput" placeholder="Número o nombre" maxlength="30">
+      <label for="imageInput">Foto de la camiseta</label>
+      <input type="file" id="imageInput" accept="image/*" required>
+      <button type="submit" class="boton">Agregar a mi colección</button>
+      <p id="mensaje" role="status" class="mensaje"></p>
+    </form>
+  </main>
+  <nav class="barra-principal" aria-label="Navegación principal">
+  <a href="pagina1.html" aria-label="Inicio"><img src="casa.jpg" alt="Inicio"></a>
+  <a href="pagina2.html" aria-label="Agregar camiseta"><img src="mas.jpg" alt="Agregar"></a>
+  <a href="pagina3.html" aria-label="Mi colección"><img src="camiseta.jpg" alt="Mi colección"></a>
+</nav>
+  <script src="add.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

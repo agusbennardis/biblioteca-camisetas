@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; }
+body { margin: 0; padding: 24px 16px 100px; background: #0f172a; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.pagina { width: min(100%, 900px); margin: 0 auto; }
+h1 { text-align: center; font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 12px 0 24px; }
+input, textarea { width: 100%; min-height: 48px; margin: 7px 0 16px; padding: 12px 14px; border: 1px solid #475569; border-radius: 12px; background: #1e293b; color: #f8fafc; font: inherit; }
+input::placeholder { color: #cbd5e1; }
+.contador { color: #cbd5e1; }
+.shirt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px; }
+.shirt-card { overflow: hidden; border: 1px solid #334155; border-radius: 16px; background: #1e293b; box-shadow: 0 5px 18px #02061755; }
+.shirt-img { display: block; width: 100%; height: 210px; object-fit: contain; background: #f8fafc; }
+.shirt-info { padding: 12px; }
+.shirt-info h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.shirt-info p { margin: 5px 0; color: #cbd5e1; }
+.formulario { max-width: 520px; margin: 0 auto; padding: 20px; border-radius: 16px; background: #1e293b; }
+.formulario label, .modal-contenido label { display: block; color: #e2e8f0; font-size: .95rem; }
+.boton, .boton-secundario, .boton-eliminar { border: 0; border-radius: 10px; padding: 12px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+.boton { width: 100%; background: #2563eb; color: white; }
+.boton-secundario { background: #334155; color: white; }
+.boton-eliminar { background: #7f1d1d; color: white; }
+.acciones { display: flex; gap: 8px; margin-top: 12px; }
+.mensaje, .vacio { color: #bfdbfe; text-align: center; }
+.barra-principal { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-evenly; align-items: center; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #111c32ee; border-top: 1px solid #334155; backdrop-filter: blur(12px); }
+.barra-principal a { display: grid; place-items: center; width: 54px; height: 48px; }
+.barra-principal img { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; }
+.modal { width: min(92vw, 480px); max-height: 90vh; overflow: auto; border: 1px solid #475569; border-radius: 18px; padding: 18px; background: #0f172a; color: #f8fafc; }
+.modal::backdrop { background: #020617bb; }
+.modal-contenido { position: relative; }
+.modal-contenido > img { display: block; width: 100%; max-height: 220px; object-fit: contain; background: #f8fafc; border-radius: 12px; }
+.cerrar { position: absolute; right: 0; top: 0; border: 0; border-radius: 50%; width: 36px; height: 36px; font-size: 1.5rem; background: #334155; color: white; cursor: pointer; }
+@media (min-width: 700px) { body { padding-top: 36px; } }

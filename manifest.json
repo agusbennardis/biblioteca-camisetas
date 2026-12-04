@@ -1,0 +1,14 @@
+{
+  "id": "./pagina1.html",
+  "name": "Biblioteca de camisetas",
+  "short_name": "Camisetas",
+  "description": "Tu colección personal de camisetas de fútbol",
+  "start_url": "./pagina1.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

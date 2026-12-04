@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Biblioteca de camisetas</title>
+</head>
+<body>
+  <main class="pagina">
+    <h1>Biblioteca de camisetas</h1>
+    <input type="search" id="buscador" placeholder="Buscar club o año…" aria-label="Buscar camisetas">
+    <p id="contador" class="contador"></p>
+    <div id="shirtContainer" class="shirt-grid"></div>
+  </main>
+  <nav class="barra-principal" aria-label="Navegación principal">
+  <a href="pagina1.html" aria-label="Inicio"><img src="casa.jpg" alt="Inicio"></a>
+  <a href="pagina2.html" aria-label="Agregar camiseta"><img src="mas.jpg" alt="Agregar"></a>
+  <a href="pagina3.html" aria-label="Mi colección"><img src="camiseta.jpg" alt="Mi colección"></a>
+</nav>
+  <script>
+    const container = document.getElementById('shirtContainer');
+    const buscador = document.getElementById('buscador');
+    const contador = document.getElementById('contador');
+    const shirts = JSON.parse(localStorage.getItem('shirts') || '[]');
+    function mostrarCamisetas(lista) {
+      container.innerHTML = '';
+      contador.textContent = `Mostrando ${lista.length} camisetas`;
+      if (!lista.length) { container.innerHTML = '<p class="vacio">Todavía no hay camisetas. ¡Agregá la primera!</p>'; return; }
+      lista.forEach(shirt => {
+        const card = document.createElement('article'); card.className = 'shirt-card';
+        const img = document.createElement('img'); img.className = 'shirt-img'; img.src = shirt.image; img.alt = `Camiseta ${shirt.club}`;
+        const info = document.createElement('div'); info.className = 'shirt-info';
+        const club = document.createElement('h2'); club.textContent = shirt.club;
+        const year = document.createElement('p'); year.textContent = shirt.year;
+        info.append(club, year); if (shirt.Dorsal) { const dorsal=document.createElement('p'); dorsal.textContent='Dorsal: '+shirt.Dorsal; info.append(dorsal); }
+        card.append(img, info); container.append(card);
+      });
+    }
+    function filtrar() { const q=buscador.value.trim().toLowerCase(); mostrarCamisetas(shirts.filter(s => `${s.club} ${s.year} ${s.Dorsal || ''}`.toLowerCase().includes(q))); }
+    buscador.addEventListener('input', filtrar); mostrarCamisetas(shirts);
+  </script>
+  <script src="pwa.js"></script>
+</body>
+</html>

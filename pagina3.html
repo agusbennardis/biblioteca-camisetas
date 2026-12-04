@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Mi colección</title>
+</head>
+<body>
+  <main class="pagina">
+    <h1>Mi colección</h1>
+    <input type="search" id="buscador" placeholder="Buscar club…" aria-label="Buscar en mi colección">
+    <p id="contador" class="contador"></p>
+    <div id="shirtContainer" class="shirt-grid"></div>
+  </main>
+  <nav class="barra-principal" aria-label="Navegación principal">
+  <a href="pagina1.html" aria-label="Inicio"><img src="casa.jpg" alt="Inicio"></a>
+  <a href="pagina2.html" aria-label="Agregar camiseta"><img src="mas.jpg" alt="Agregar"></a>
+  <a href="pagina3.html" aria-label="Mi colección"><img src="camiseta.jpg" alt="Mi colección"></a>
+</nav>
+  <dialog id="modal" class="modal">
+    <form method="dialog" id="editForm" class="modal-contenido">
+      <button type="button" class="cerrar" aria-label="Cerrar">×</button>
+      <img id="modal-img" src="" alt="Vista de la camiseta">
+      <h2>Editar camiseta</h2>
+      <label for="modal-club">Club o selección</label><input id="modal-club" type="text" required maxlength="60">
+      <label for="modal-year">Temporada</label><input id="modal-year" type="text" required maxlength="30">
+      <label for="modal-dorsal">Dorsal</label><input id="modal-dorsal" type="text" maxlength="30">
+      <button id="guardar" class="boton" type="submit">Guardar cambios</button>
+    </form>
+  </dialog>
+  <script src="coleccion.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>
