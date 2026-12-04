@@ -5,6 +5,7 @@ const mensaje = $('mensaje');
 function comprimirImagen(file) {
   return new Promise((resolve, reject) => {
     if (!file) return resolve('');
+
     if (!file.type.startsWith('image/')) {
       return reject(new Error('El archivo debe ser una imagen.'));
     }
@@ -56,9 +57,7 @@ form.addEventListener('submit', async e => {
       comprimirImagen($('imageBackInput').files[0])
     ]);
 
-    const shirts = JSON.parse(localStorage.getItem('shirts') || '[]');
-
-    shirts.push({
+    const shirt = {
       club: $('clubInput').value.trim(),
       year: $('yearInput').value.trim(),
       brand: $('brandInput').value.trim(),
@@ -68,14 +67,30 @@ form.addEventListener('submit', async e => {
       image,
       imageBack,
       description: $('descriptionInput').value.trim()
-    });
+    };
 
+    const { data, error } = await window.supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    const user = data.session?.user;
+
+    if (user) {
+      shirt._cloudId = await window.cloudShirts.guardarEnNube(shirt, user.id);
+    }
+
+    const shirts = JSON.parse(localStorage.getItem('shirts') || '[]');
+    shirts.push(shirt);
     localStorage.setItem('shirts', JSON.stringify(shirts));
 
     form.reset();
-    mensaje.textContent = '¡Camiseta agregada a tu colección!';
+
+    mensaje.textContent = user
+      ? '¡Camiseta guardada y sincronizada!'
+      : '¡Camiseta guardada en este dispositivo! Iniciá sesión para sincronizarla.';
 
   } catch (error) {
+    console.error(error);
     mensaje.textContent = error.message || 'No se pudo guardar.';
   }
 });
